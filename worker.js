@@ -78,7 +78,7 @@ function renderPage() {
       const endMonth = year + "-" + String(month).padStart(2, "0");
       const previous = new Date(Date.UTC(year, month - 2, 1));
       const startMonth = previous.getUTCFullYear() + "-" + String(previous.getUTCMonth() + 1).padStart(2, "0");
-      const query = new URLSearchParams({ month: startMonth, endMonth: endMonth, pageNum: "1", pageSize: "200" });
+      const query = new URLSearchParams({ month: startMonth, endMonth: endMonth, pageNum: "1", pageSize: "10" });
       const response = await fetch(apiUrl + "?period&" + query.toString(), { headers: { Accept: "*/*" } });
       if (!response.ok) throw new Error("台灣彩券 API 回應錯誤（HTTP " + response.status + "）");
       const payload = await response.json();
