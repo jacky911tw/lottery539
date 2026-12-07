@@ -1,5 +1,4 @@
-const API_URL = "https://lottery.timetable.tw/api/draws";
-const GAME_TYPE_ID = 3; // 今彩539
+const API_URL = "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result";
 
 export default {
   async fetch(request) {
@@ -22,7 +21,7 @@ export default {
           "最近一期星期六的第 5 個號碼，取減 20、減 10、原號碼",
           "合併去重，只保留 1 至 39，再由小到大排列",
         ],
-        source: "https://lottery.timetable.tw/api/draws",
+        source: API_URL,
         note: "此為依固定規則產生的候選號碼，不代表能提高中獎機率。",
       };
 
@@ -42,21 +41,23 @@ export default {
 };
 
 async function getDrawData() {
-  const endDate = new Intl.DateTimeFormat("en-CA", {
+  const dateParts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Taipei",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  const start = new Date(`${endDate}T00:00:00Z`);
-  start.setUTCDate(start.getUTCDate() - 30);
+  }).formatToParts(new Date());
+  const year = Number(dateParts.find((part) => part.type === "year").value);
+  const month = Number(dateParts.find((part) => part.type === "month").value);
+  const endMonth = `${year}-${String(month).padStart(2, "0")}`;
+  const previousMonthDate = new Date(Date.UTC(year, month - 2, 1));
+  const startMonth = `${previousMonthDate.getUTCFullYear()}-${String(previousMonthDate.getUTCMonth() + 1).padStart(2, "0")}`;
 
   const query = new URLSearchParams({
-    gameTypeId: String(GAME_TYPE_ID),
-    startDate: start.toISOString().slice(0, 10),
-    endDate,
-    limit: "100",
-    sortOrder: "DESC",
+    period: "",
+    month: startMonth,
+    endMonth,
+    pageNum: "1",
+    pageSize: "10",
   });
 
   const response = await fetch(`${API_URL}?${query}`, {
@@ -68,14 +69,18 @@ async function getDrawData() {
   }
 
   const payload = await response.json();
-  const records = Array.isArray(payload) ? payload : payload.records;
+  const records = payload?.rtCode === 0 ? payload.content?.daily539Res : null;
   if (!Array.isArray(records)) {
-    throw new Error("API 回傳格式不符合預期");
+    throw new Error(payload?.rtMsg || "台灣彩券 API 回傳格式不符合預期");
   }
 
-  const validRecords = records.filter((record) =>
+  const validRecords = records.map((record) => ({
+    draw_date: String(record.lotteryDate || "").slice(0, 10),
+    period: record.period,
+    numbers: Array.isArray(record.drawNumberSize) ? record.drawNumberSize.map(Number) : [],
+  })).filter((record) =>
     /^\d{4}-\d{2}-\d{2}$/.test(record.draw_date) &&
-    Array.isArray(record.numbers) && record.numbers.length >= 5
+    record.numbers.length === 5 && record.numbers.every((number) => Number.isInteger(number) && number >= 1 && number <= 39)
   ).sort((a, b) => b.draw_date.localeCompare(a.draw_date));
 
   const draw = validRecords.find((record) => {
@@ -156,7 +161,7 @@ function renderPage(result) {
     <strong>計算方式</strong>
     <p class="muted">星期六第 3 個號碼取前一個、原號碼、後一個；第 5 個號碼取減 20、減 10、原號碼。合併去重後保留 1 至 39。</p>
   </div>
-  <p class="muted">這是固定規則產生的候選號碼，不代表能提高中獎機率。資料來源：<a href="https://lottery.timetable.tw/developers">timetable.tw API</a>。</p>
+  <p class="muted">這是固定規則產生的候選號碼，不代表能提高中獎機率。資料來源：<a href="https://www.taiwanlottery.com/">台灣彩券官網 API</a>。</p>
   <p><a href="/api">查看 JSON</a></p>
 </body>
 </html>`;

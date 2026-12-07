@@ -20,7 +20,7 @@
 
 ## 資料來源
 
-開獎資料由 [timetable.tw 公開 API](https://lottery.timetable.tw/developers) 提供，使用今彩539 的 `gameTypeId=3`。該服務為第三方資料整理網站；實際開獎結果請以[台灣彩券官方公告](https://www.taiwanlottery.com.tw/)為準。
+開獎資料由[台灣彩券官網今彩539 API](https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result)提供。查詢月份會自動設為上個月（`month`）至本月（`endMonth`）；實際開獎結果請以[台灣彩券官方公告](https://www.taiwanlottery.com.tw/)為準。
 
 ## 本機開發與部署
 
