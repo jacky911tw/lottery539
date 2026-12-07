@@ -65,10 +65,6 @@ function renderPage() {
     const apiUrl = ${JSON.stringify(API_URL)};
     const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     const formatNumber = (number) => String(number).padStart(2, "0");
-    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
-
     async function loadDraws() {
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Taipei", year: "numeric", month: "2-digit"
@@ -101,11 +97,26 @@ function renderPage() {
         .filter((number) => Number.isInteger(number) && number >= 1 && number <= 39))]
         .sort((a, b) => a - b);
       document.querySelector("#reference").textContent = "依據 " + reference.date + "（第 " + reference.period + " 期）星期六開獎號碼：" + reference.numbers.map(formatNumber).join("、");
-      document.querySelector("#candidates").innerHTML = candidates.map((number) => '<span class="ball">' + formatNumber(number) + "</span>").join("");
-      document.querySelector("#history").innerHTML = records.slice(0, 10).map((record) => {
+      const candidateList = document.querySelector("#candidates");
+      candidateList.replaceChildren(...candidates.map((number) => {
+        const ball = document.createElement("span");
+        ball.className = "ball";
+        ball.textContent = formatNumber(number);
+        return ball;
+      }));
+      const historyTable = document.querySelector("#history");
+      historyTable.replaceChildren(...records.slice(0, 10).map((record) => {
         const weekday = weekdays[new Date(record.date + "T00:00:00Z").getUTCDay()];
-        return "<tr><td>" + escapeHtml(record.date) + "（" + weekday + "）</td><td>" + escapeHtml(record.period) + "</td><td>" + record.numbers.map(formatNumber).join("、") + "</td></tr>";
-      }).join("");
+        const row = document.createElement("tr");
+        const date = document.createElement("td");
+        date.textContent = record.date + "（" + weekday + "）";
+        const period = document.createElement("td");
+        period.textContent = record.period;
+        const numbers = document.createElement("td");
+        numbers.textContent = record.numbers.map(formatNumber).join("、");
+        row.append(date, period, numbers);
+        return row;
+      }));
     }
 
     loadDraws().catch((error) => {
