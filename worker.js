@@ -106,7 +106,6 @@ function renderPage() {
         const weekday = weekdays[new Date(record.date + "T00:00:00Z").getUTCDay()];
         return "<tr><td>" + escapeHtml(record.date) + "（" + weekday + "）</td><td>" + escapeHtml(record.period) + "</td><td>" + record.numbers.map(formatNumber).join("、") + "</td></tr>";
       }).join("");
-      document.querySelector("#status").textContent = "";
     }
 
     loadDraws().catch((error) => {
