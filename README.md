@@ -5,8 +5,6 @@
 ## 線上版本
 
 - 網頁：[lottery539.jacky.me.uk](https://lottery539.jacky.me.uk/)
-- JSON API：[lottery539.jacky.me.uk/api](https://lottery539.jacky.me.uk/api)
-- `/api` 回應包含最近 10 期開獎日期、星期（`weekday`）、號碼（`recentDraws`）與候選號碼。
 
 ## 候選號碼規則
 
@@ -33,4 +31,4 @@ pnpm exec wrangler dev
 pnpm exec wrangler deploy
 ```
 
-部署設定位於 [`wrangler.toml`](./wrangler.toml)，Worker 入口為 [`worker.js`](./worker.js)。部署後，Wrangler 會顯示 `workers.dev` 網址；在網址後加 `/api` 可取得 JSON。
+部署設定位於 [`wrangler.toml`](./wrangler.toml)，Worker 入口為 [`worker.js`](./worker.js)。開獎頁面會由訪客的瀏覽器直接讀取台灣彩券官網 API；`/api` 的伺服器端請求目前會被官網拒絕（HTTP 403）。
