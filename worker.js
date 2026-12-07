@@ -85,8 +85,8 @@ function renderPage() {
       const records = payload.content.daily539Res.map((record) => ({
         date: String(record.lotteryDate || "").slice(0, 10),
         period: record.period,
-        numbers: Array.isArray(record.drawNumberSize) ? record.drawNumberSize.map(Number) : [],
-      })).filter((record) => /^\\d{4}-\\d{2}-\\d{2}$/.test(record.date) && record.numbers.length === 5)
+        numbers: record.drawNumberSize.map(Number),
+      })).filter((record) => /^\d{4}-\d{2}-\d{2}$/.test(record.date))
         .sort((a, b) => b.date.localeCompare(a.date));
       const reference = records.find((record) => new Date(record.date + "T00:00:00Z").getUTCDay() === 6);
       if (!reference) throw new Error("找不到最近一期星期六的開獎資料");
@@ -94,7 +94,7 @@ function renderPage() {
       const third = reference.numbers[2];
       const fifth = reference.numbers[4];
       const candidates = [...new Set([third - 1, third, third + 1, fifth - 20, fifth - 10, fifth]
-        .filter((number) => Number.isInteger(number) && number >= 1 && number <= 39))]
+        .filter((number) => number >= 1 && number <= 39))]
         .sort((a, b) => a - b);
       document.querySelector("#reference").textContent = "依據 " + reference.date + "（第 " + reference.period + " 期）星期六開獎號碼：" + reference.numbers.map(formatNumber).join("、");
       const candidateList = document.querySelector("#candidates");
