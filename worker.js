@@ -60,7 +60,7 @@ function renderPage() {
     <p class="muted">星期六第 3 個號碼取前一個、原號碼、後一個；第 5 個號碼取減 20、減 10、原號碼。合併去重後保留 1 至 39。</p>
   </div>
   <p class="muted" id="status"></p>
-  <p class="muted">這是固定規則產生的候選號碼，不代表能提高中獎機率。資料來源：<a href="https://www.taiwanlottery.com/">台灣彩券官網 API</a>。</p>
+  <p class="muted">候選號碼僅供參考，不代表能提高中獎機率。資料來源：<a href="https://www.taiwanlottery.com/">台灣彩券官網 API</a>。</p>
   <script>
     const apiUrl = ${JSON.stringify(API_URL)};
     const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
@@ -106,7 +106,7 @@ function renderPage() {
         const weekday = weekdays[new Date(record.date + "T00:00:00Z").getUTCDay()];
         return "<tr><td>" + escapeHtml(record.date) + "（" + weekday + "）</td><td>" + escapeHtml(record.period) + "</td><td>" + record.numbers.map(formatNumber).join("、") + "</td></tr>";
       }).join("");
-      document.querySelector("#status").textContent = "資料由台灣彩券官網即時提供。候選號碼僅供參考，不代表能提高中獎機率。";
+      document.querySelector("#status").textContent = "";
     }
 
     loadDraws().catch((error) => {
