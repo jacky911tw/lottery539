@@ -86,7 +86,7 @@ function renderPage() {
         date: String(record.lotteryDate || "").slice(0, 10),
         period: record.period,
         numbers: record.drawNumberSize.map(Number),
-      })).filter((record) => /^\d{4}-\d{2}-\d{2}$/.test(record.date))
+      })).filter((record) => /^\\d{4}-\\d{2}-\\d{2}$/.test(record.date))
         .sort((a, b) => b.date.localeCompare(a.date));
       const reference = records.find((record) => new Date(record.date + "T00:00:00Z").getUTCDay() === 6);
       if (!reference) throw new Error("找不到最近一期星期六的開獎資料");
@@ -120,6 +120,7 @@ function renderPage() {
     }
 
     loadDraws().catch((error) => {
+      document.querySelector("#reference").textContent = "無法取得台灣彩券開獎資料。";
       document.querySelector("#status").textContent = "載入開獎資料失敗：" + error.message;
     });
   </script>
