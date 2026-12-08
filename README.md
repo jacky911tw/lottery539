@@ -1,8 +1,8 @@
 # 今彩539候選號碼
 
-以 Cloudflare Workers 執行的簡易今彩539候選號碼頁面。頁面由訪客的瀏覽器讀取台灣彩券官網資料，依固定規則計算候選號碼並顯示最近 10 期開獎號碼。台灣彩券官網拒絕 Worker 的伺服器端請求，因此 `/api` 目前回傳 503 限制說明，不提供開獎 JSON。
+以 Cloudflare Workers 執行的簡易今彩539候選號碼頁面。頁面依固定規則計算候選號碼，並顯示最近 10 期開獎號碼。
 
-靜態頁面位於 [`public/index.html`](./public/index.html)，由 Cloudflare Workers Static Assets 提供；`worker.js` 僅處理 `/api` 路徑。
+靜態頁面位於 [`public/index.html`](./public/index.html)，由 Cloudflare Workers Static Assets 提供。
 
 ## 線上版本
 
@@ -34,4 +34,4 @@ pnpm exec wrangler dev
 pnpm exec wrangler deploy
 ```
 
-部署設定位於 [`wrangler.toml`](./wrangler.toml)，Worker 入口為 [`worker.js`](./worker.js)。開獎頁面會由訪客的瀏覽器直接讀取台灣彩券官網 API；`/api` 的伺服器端請求目前會被官網拒絕（HTTP 403）。
+部署設定位於 [`wrangler.toml`](./wrangler.toml)，Worker 入口為 [`worker.js`](./worker.js)。
