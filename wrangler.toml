@@ -1,3 +1,6 @@
 name = "lottery539"
 main = "worker.js"
 compatibility_date = "2026-10-17"
+
+[assets]
+directory = "./public"
