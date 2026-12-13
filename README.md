@@ -34,4 +34,4 @@ pnpm exec wrangler dev
 pnpm exec wrangler deploy
 ```
 
-部署設定位於 [`wrangler.toml`](./wrangler.toml)，Worker 入口為 [`worker.js`](./worker.js)。
+部署設定位於 [`wrangler.toml`](./wrangler.toml)，靜態頁面檔案位於 [`public/index.html`](./public/index.html)。
