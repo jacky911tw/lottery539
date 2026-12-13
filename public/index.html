@@ -35,7 +35,7 @@
       <li>合併兩組結果、去除重複，移除小於 1 或大於 39 的號碼，再由小到大排列。</li>
     </ol>
   </div>
-  <p class="muted" id="status"></p>
+  <p class="muted" id="status" aria-live="polite"></p>
   <footer class="muted">
     <p>候選號碼僅供參考，不代表能提高中獎機率。</p>
     <p>資料來源：<a href="https://www.taiwanlottery.com/">台灣彩券官網 API</a><br>
@@ -43,9 +43,49 @@
   </footer>
   <script>
     const apiUrl = "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result";
+    const cacheKey = "lottery539:draws:v1";
+    const requestTimeoutMs = 10000;
     const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     const formatNumber = (number) => String(number).padStart(2, "0");
-    async function loadDraws() {
+
+    function formatUpdatedAt(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("zh-TW", {
+        timeZone: "Asia/Taipei",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(date);
+    }
+
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.records) || parsed.records.length === 0) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeCache(records) {
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({
+          updatedAt: new Date().toISOString(),
+          records: records.slice(0, 10),
+        }));
+      } catch {
+        // 略過無痕模式或空間限制錯誤
+      }
+    }
+
+    async function fetchDraws() {
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Taipei", year: "numeric", month: "2-digit"
       }).formatToParts(new Date());
@@ -55,19 +95,28 @@
       const previous = new Date(Date.UTC(year, month - 2, 1));
       const startMonth = previous.getUTCFullYear() + "-" + String(previous.getUTCMonth() + 1).padStart(2, "0");
       const query = new URLSearchParams({ month: startMonth, endMonth: endMonth, pageNum: "1", pageSize: "10" });
-      const response = await fetch(apiUrl + "?period&" + query.toString(), { headers: { Accept: "*/*" } });
+      const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(requestTimeoutMs)
+        : undefined;
+      const response = await fetch(apiUrl + "?period&" + query.toString(), {
+        headers: { Accept: "*/*" },
+        signal,
+      });
       if (!response.ok) throw new Error("台灣彩券 API 回應錯誤（HTTP " + response.status + "）");
       const payload = await response.json();
       if (payload.rtCode !== 0 || !Array.isArray(payload.content?.daily539Res)) {
         throw new Error(payload.rtMsg || "台灣彩券 API 回傳格式不符合預期");
       }
 
-      const records = payload.content.daily539Res.map((record) => ({
+      return payload.content.daily539Res.map((record) => ({
         date: String(record.lotteryDate || "").slice(0, 10),
         period: record.period,
         numbers: record.drawNumberSize.map(Number),
       })).filter((record) => /^\d{4}-\d{2}-\d{2}$/.test(record.date))
         .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderDraws(records) {
       const reference = records.find((record) => new Date(record.date + "T00:00:00Z").getUTCDay() === 6);
       if (!reference) throw new Error("找不到最近一期星期六的開獎資料");
 
@@ -114,10 +163,43 @@
       }));
     }
 
-    loadDraws().catch((error) => {
-      document.querySelector("#reference").textContent = "無法取得台灣彩券開獎資料。";
-      document.querySelector("#status").textContent = "載入開獎資料失敗：" + error.message;
-    });
+    async function init() {
+      const statusEl = document.querySelector("#status");
+      const cached = readCache();
+      const cachedTime = cached ? formatUpdatedAt(cached.updatedAt) : "";
+      let hasCachedDisplay = false;
+
+      if (cached) {
+        try {
+          renderDraws(cached.records);
+          hasCachedDisplay = true;
+          statusEl.textContent = cachedTime
+            ? "已先顯示快取資料（更新時間：" + cachedTime + "），正在取得最新資料…"
+            : "已先顯示快取資料，正在取得最新資料…";
+        } catch {
+          // 快取資料無法使用時，繼續等待遠端資料
+        }
+      }
+
+      try {
+        const records = await fetchDraws();
+        renderDraws(records);
+        writeCache(records);
+        statusEl.textContent = "資料更新時間：" + formatUpdatedAt(new Date().toISOString());
+      } catch (error) {
+        const reason = error && error.name === "TimeoutError" ? "連線逾時" : (error?.message || "未知錯誤");
+        if (hasCachedDisplay) {
+          statusEl.textContent = cachedTime
+            ? "無法取得最新開獎資料（" + reason + "），目前顯示 " + cachedTime + " 的快取備援資料。"
+            : "無法取得最新開獎資料（" + reason + "），目前顯示快取備援資料。";
+        } else {
+          document.querySelector("#reference").textContent = "無法取得台灣彩券開獎資料。";
+          statusEl.textContent = "載入開獎資料失敗：" + reason;
+        }
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>
