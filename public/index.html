@@ -23,7 +23,12 @@
   </table></div>
   <div class="card">
     <strong>計算方式</strong>
-    <p class="muted">星期六第 3 個號碼取前一個、原號碼、後一個；取第 5 個號碼減 20、減 10、原號碼。合併去重後保留 1 至 39。</p>
+    <p class="muted">以最近一期星期六開獎號碼為基準：</p>
+    <ol class="muted">
+      <li>取第 3 個開獎號碼，計算「號碼 − 1、原號碼、號碼 + 1」。</li>
+      <li>取第 5 個開獎號碼，計算「號碼 − 20、號碼 − 10、原號碼」。</li>
+      <li>合併兩組結果、去除重複，移除小於 1 或大於 39 的號碼，再由小到大排列。</li>
+    </ol>
   </div>
   <p class="muted" id="status"></p>
   <p class="muted">候選號碼僅供參考，不代表能提高中獎機率。資料來源：<a href="https://www.taiwanlottery.com/">台灣彩券官網 API</a>。程式碼來源：<a href="https://github.com/jacky911tw/lottery539">GitHub 專案</a>。</p>
