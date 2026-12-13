@@ -9,7 +9,14 @@
     h1{font-size:1.7rem}.balls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
     .ball{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#c92828;color:white;font-weight:700}
     .muted{color:#666;line-height:1.7}.card{padding:18px;background:#f6f6f6;border-radius:12px}
-    table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #ddd}th{background:#f6f6f6}.history{overflow-x:auto}
+    .draw-list{display:grid;gap:10px;margin:16px 0}
+    .draw-card{padding:12px;background:#f6f6f6;border-radius:12px}
+    .draw-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:.92rem}
+    .draw-date{font-weight:600;white-space:nowrap}
+    .draw-period{color:#666;font-size:.85rem;white-space:nowrap}
+    .draw-numbers{display:flex;flex-wrap:nowrap;gap:8px}
+    .history-ball{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#c92828;color:#fff;font-size:.9rem;font-weight:700}
+    @media(max-width:380px){.draw-head{align-items:flex-start;flex-direction:column;gap:2px;margin-bottom:8px}}
   </style>
 </head>
 <body>
@@ -17,10 +24,7 @@
   <p id="reference">正在取得台灣彩券開獎資料…</p>
   <div class="balls" id="candidates"></div>
   <h2>最近 10 期開獎號碼</h2>
-  <div class="history"><table>
-    <thead><tr><th>日期</th><th>期別</th><th>開獎號碼</th></tr></thead>
-    <tbody id="history"></tbody>
-  </table></div>
+  <div id="history" class="draw-list" role="list" aria-label="最近 10 期開獎號碼"></div>
   <div class="card">
     <strong>計算方式</strong>
     <p class="muted">以最近一期星期六開獎號碼為基準：</p>
@@ -79,18 +83,33 @@
         ball.textContent = formatNumber(number);
         return ball;
       }));
-      const historyTable = document.querySelector("#history");
-      historyTable.replaceChildren(...records.slice(0, 10).map((record) => {
+      const historyList = document.querySelector("#history");
+      historyList.replaceChildren(...records.slice(0, 10).map((record) => {
         const weekday = weekdays[new Date(record.date + "T00:00:00Z").getUTCDay()];
-        const row = document.createElement("tr");
-        const date = document.createElement("td");
+        const card = document.createElement("article");
+        card.className = "draw-card";
+        card.setAttribute("role", "listitem");
+        const header = document.createElement("div");
+        header.className = "draw-head";
+        const date = document.createElement("span");
+        date.className = "draw-date";
         date.textContent = record.date + "（" + weekday + "）";
-        const period = document.createElement("td");
-        period.textContent = record.period;
-        const numbers = document.createElement("td");
-        numbers.textContent = record.numbers.map(formatNumber).join("、");
-        row.append(date, period, numbers);
-        return row;
+        const period = document.createElement("span");
+        period.className = "draw-period";
+        period.textContent = "第 " + record.period + " 期";
+        header.append(date, period);
+
+        const numbers = document.createElement("div");
+        numbers.className = "draw-numbers";
+        numbers.setAttribute("aria-label", "開獎號碼 " + record.numbers.map(formatNumber).join("、"));
+        numbers.append(...record.numbers.map((number) => {
+          const ball = document.createElement("span");
+          ball.className = "history-ball";
+          ball.textContent = formatNumber(number);
+          return ball;
+        }));
+        card.append(header, numbers);
+        return card;
       }));
     }
 
